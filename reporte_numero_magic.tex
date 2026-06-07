@@ -1,0 +1,286 @@
+\documentclass[12pt, a4paper]{article}
+
+% ─── Paquetes ───────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{amsmath}
+
+% ─── Márgenes ───────────────────────────────────────────────────────────────
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+% ─── Colores ────────────────────────────────────────────────────────────────
+\definecolor{codebg}{RGB}{245, 247, 250}
+\definecolor{codeframe}{RGB}{210, 215, 220}
+\definecolor{keyword}{RGB}{0, 100, 180}
+\definecolor{string}{RGB}{163, 21, 21}
+\definecolor{comment}{RGB}{100, 120, 100}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+
+% ─── Encabezado ─────────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gray}{Número Mágico}}
+\fancyhead[R]{\small\textcolor{gray}{Programación Móvil II}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ─── Estilo de código ───────────────────────────────────────────────────────
+\lstdefinelanguage{Dart}{
+  morekeywords={import,class,extends,const,final,var,void,return,if,else,
+    switch,case,break,this,null,true,false,late,required,static,get,
+    set,async,await,for,while,in,override,enum},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]"
+}
+
+\lstset{
+  language=Dart,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{keyword}\bfseries,
+  stringstyle=\color{string},
+  commentstyle=\color{comment}\itshape,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  tabsize=2,
+  captionpos=b,
+  aboveskip=8pt,
+  belowskip=4pt
+}
+
+% ────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ─── Portada ────────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+
+  {\LARGE\bfseries Número Mágico}\\[0.5cm]
+  {\large Reporte de Proyecto — Programación Móvil II}\\[3cm]
+
+  \begin{tabular}{rl}
+    \textbf{Alumno:}  & Ángel Gabriel Ruiz Arreola \\[4pt]
+    \textbf{Materia:} & Programación Móvil II \\[4pt]
+    \textbf{Fecha:}   & Junio 2026 \\
+  \end{tabular}
+
+  \vfill
+  {\small Ingeniería en Software}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ────────────────────────────────────────────────────────────────────────────
+\section{Introducción}
+% ────────────────────────────────────────────────────────────────────────────
+
+Este proyecto es una aplicación móvil desarrollada con Flutter llamada \textbf{Número Mágico}. La idea es simple: la app genera un número secreto entre 1 y 50, y el jugador tiene 5 intentos para adivinarlo. Después de cada intento, la app le dice si su número fue muy bajo, muy alto, si está cerca o si ya lo acertó.
+
+El objetivo principal fue practicar la gestión de estado con \emph{Provider} y organizar el código en capas separadas (modelo, lógica y vista).
+
+% ────────────────────────────────────────────────────────────────────────────
+\section{Descripción del juego}
+% ────────────────────────────────────────────────────────────────────────────
+
+\subsection{¿Cómo funciona?}
+
+Al abrir la app se genera un número secreto aleatorio. El jugador escribe un número y presiona ``Adivinar''. La app responde con una pista y va marcando cuántos intentos lleva (con puntos en pantalla). Si agota los 5 intentos sin acertar, pierde y se le revela el número. Si lo adivina antes, gana.
+
+Las posibles respuestas que da la app son:
+
+\begin{itemize}
+  \item \textbf{Muy bajo} — el número ingresado es menor al secreto.
+  \item \textbf{Muy alto} — el número ingresado es mayor al secreto.
+  \item \textbf{Cerca} — la diferencia es de 5 o menos.
+  \item \textbf{Correcto} — acertó el número.
+  \item \textbf{Perdió} — se agotaron los intentos.
+\end{itemize}
+
+\subsection{Estados del juego}
+
+\begin{center}
+\begin{tabular}{lll}
+  \toprule
+  \textbf{Estado} & \textbf{Cuándo ocurre} & \textbf{Color en pantalla} \\
+  \midrule
+  \texttt{none}    & Al inicio de la partida         & Blanco \\
+  \texttt{tooLow}  & Número ingresado $<$ secreto    & Azul claro \\
+  \texttt{tooHigh} & Número ingresado $>$ secreto    & Rojo claro \\
+  \texttt{close}   & Diferencia $\leq 5$             & Amarillo \\
+  \texttt{correct} & Adivinó el número               & Verde claro \\
+  \texttt{lost}    & Se acabaron los 5 intentos      & Rojo claro \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% ────────────────────────────────────────────────────────────────────────────
+\section{Arquitectura}
+% ────────────────────────────────────────────────────────────────────────────
+
+El proyecto usa una arquitectura en capas basada en \textbf{MVC} adaptada a Flutter con \emph{Provider}. El código está dividido en tres partes:
+
+\begin{lstlisting}[language={}, numbers=none, caption={Estructura de archivos}]
+lib/
+├── main.dart                  # Punto de entrada
+├── model/
+│   └── game_model.dart        # Datos del juego (inmutable)
+├── providers/
+│   └── game_provider.dart     # Lógica del juego
+└── view/
+    └── game_screen.dart       # Pantalla e interfaz
+\end{lstlisting}
+
+\textbf{GameModel} es una clase inmutable que solo guarda el estado actual: el número secreto, los intentos usados y el resultado. No tiene lógica.
+
+\textbf{GameProvider} extiende \texttt{ChangeNotifier} y contiene toda la lógica: genera el número, evalúa cada intento y crea un nuevo \texttt{GameModel} con el resultado. Cuando cambia el estado llama \texttt{notifyListeners()} para que la vista se actualice.
+
+\textbf{GameScreen} es la vista. Solo lee el estado del provider y lo muestra. Los widgets internos (\texttt{\_TitleCard}, \texttt{\_FeedbackCard}, \texttt{\_InputCard}) son \texttt{StatelessWidget} y no tienen lógica propia.
+
+% ────────────────────────────────────────────────────────────────────────────
+\section{Partes importantes del código}
+% ────────────────────────────────────────────────────────────────────────────
+
+\subsection{Modelo de datos}
+
+\begin{lstlisting}[caption={game\_model.dart}]
+enum GuessResult { none, tooLow, tooHigh, close, correct, lost }
+
+class GameModel {
+  final int secret;
+  final int attempts;
+  final GuessResult result;
+  final bool won;
+  final bool lost;
+
+  const GameModel({
+    required this.secret,
+    required this.attempts,
+    required this.result,
+    required this.won,
+    required this.lost,
+  });
+
+  bool get gameOver => won || lost;
+}
+\end{lstlisting}
+
+\subsection{Lógica de evaluación}
+
+\begin{lstlisting}[caption={game\_provider.dart — método guess()}]
+void guess(int number) {
+  if (_state.gameOver) return;
+
+  final diff        = (number - _state.secret).abs();
+  final newAttempts = _state.attempts + 1;
+
+  GuessResult result;
+  if (diff == 0) {
+    result = GuessResult.correct;
+  } else if (diff <= _closeRange) {  // _closeRange = 5
+    result = GuessResult.close;
+  } else if (number < _state.secret) {
+    result = GuessResult.tooLow;
+  } else {
+    result = GuessResult.tooHigh;
+  }
+
+  // Si llegó al límite de intentos sin acertar
+  if (newAttempts >= _maxAttempts && result != GuessResult.correct)
+    result = GuessResult.lost;
+
+  _state = GameModel(
+    secret: _state.secret, attempts: newAttempts,
+    result: result, won: result == GuessResult.correct,
+    lost:   result == GuessResult.lost,
+  );
+  notifyListeners();
+}
+\end{lstlisting}
+
+% ────────────────────────────────────────────────────────────────────────────
+\section{Tecnologías usadas}
+% ────────────────────────────────────────────────────────────────────────────
+
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  \textbf{Tecnología} & \textbf{Para qué se usó} \\
+  \midrule
+  Flutter SDK ($\geq$ 3.12) & Framework principal de la app \\
+  Dart SDK                  & Lenguaje de programación \\
+  \texttt{provider} 6.1.2   & Gestión de estado reactivo \\
+  \texttt{dart:math}        & Generar el número aleatorio \\
+  \texttt{dart:ui}          & Efectos de desenfoque (glassmorphism) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% ────────────────────────────────────────────────────────────────────────────
+\section{Evidencias}
+% ────────────────────────────────────────────────────────────────────────────
+
+A continuación se muestran capturas de pantalla de la aplicación en funcionamiento.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.38\textwidth]{evidencia_cerca.png}
+  \caption{Retroalimentación ``Cerca... ¡casi lo tienes!'' cuando la diferencia con el número secreto es de 5 o menos.}
+  \label{fig:cerca}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.38\textwidth]{evidencia_perdio.png}
+  \caption{Pantalla de derrota: se agotaron los 5 intentos y se revela el número secreto.}
+  \label{fig:perdio}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.38\textwidth]{evidencia_correcto.png}
+  \caption{Pantalla de victoria: el jugador adivinó el número correctamente en 5 intentos.}
+  \label{fig:correcto}
+\end{figure}
+
+% ────────────────────────────────────────────────────────────────────────────
+\section{Conclusiones}
+% ────────────────────────────────────────────────────────────────────────────
+
+Este proyecto fue una buena forma de practicar la arquitectura en capas en Flutter. Lo más importante que aprendí fue separar bien la lógica de la vista: el \texttt{GameProvider} no sabe nada de widgets, y la \texttt{GameScreen} no sabe nada de reglas del juego. Eso hace el código mucho más fácil de mantener y de probar.
+
+También fue útil usar un modelo inmutable. En lugar de modificar el estado directamente, siempre se crea un nuevo \texttt{GameModel}, lo que evita bugs difíciles de detectar.
+
+Como mejora futura se podría agregar un historial de partidas guardado localmente con \texttt{SharedPreferences}, o distintos niveles de dificultad cambiando el rango de números y la cantidad de intentos.
+
+% ────────────────────────────────────────────────────────────────────────────
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+% ────────────────────────────────────────────────────────────────────────────
+
+\begin{itemize}
+  \item Flutter Team. \textit{Flutter Documentation}. \url{https://docs.flutter.dev}
+  \item Provider package. \url{https://pub.dev/packages/provider}
+  \item Dart Language Tour. \url{https://dart.dev/language}
+\end{itemize}
+
+\end{document}
